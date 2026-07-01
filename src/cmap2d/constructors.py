@@ -40,28 +40,75 @@ def color_to_rgb_array(color: Any) -> NDArray[np.float64]:
 
 @dataclass(frozen=True, kw_only=True)
 class TwoColorsCmap2D(Cmap2D):
-    """Create a 2D colormap by adding two color vectors in perceptual space.
+    """Callable 2D colormap built from two perceptual color vectors.
 
-    The colors are converted to CIELab. Then color_u and color_v are interpreted
-    as vectors away from a background color. U and V scale those two vectors.
+    A ``TwoColorsCmap2D`` maps two scalar coordinates, ``U`` and ``V``, to RGB
+    colors. Instances are callable:
 
-    Parameters
-    ----------
-    color_u, color_v : array-like or str
-        Basis colors, either RGB arrays in [0, 1] or hex strings.
-    background : array-like or str
-        Baseline color. Default is black.
-    top_scale : float, optional
-        Optional scaling applied to the sum of the two perceptual vectors.
-        If None, no scaling is applied. If 0.5, then the top-right corner
-        becomes roughly the average of the two vectors instead of their sum.
-    clip : bool
-        If True, clip RGB values to [0, 1]. If False, return raw converted RGB.
+        colors = cmap(U, V)
+
+    ``U`` and ``V`` may be scalars or array-like objects. They are normalized
+    independently to the unit interval before being mapped to colors. Inputs are
+    broadcast against each other, and the output has shape
+    ``broadcast(U, V).shape + (3,)``.
+
+    The colormap is constructed by converting ``color_u``, ``color_v``, and
+    ``background`` to CIELab. ``color_u`` and ``color_v`` are interpreted as
+    vectors away from the background color. Normalized U and V scale those vectors,
+    and the result is converted back to sRGB.
+
+    Calling
+    -------
+    cmap(U, V, *, unorm=None, vnorm=None, umin=None, umax=None,
+        vmin=None, vmax=None)
+
+    U, V : array-like
+        Values to map to colors.
+    unorm, vnorm : matplotlib.colors.Normalize, optional
+        Call-time normalizers for U and V. These override stored normalization
+        defaults for the corresponding coordinate.
+    umin, umax, vmin, vmax : float, optional
+        Call-time normalization extents. These override stored extent defaults for
+        the corresponding coordinate.
 
     Returns
     -------
-    CMAP2D
-        A callable cmap(U, V, **kwargs) returning RGB colors with shape U.shape + (3,).
+    numpy.ndarray
+        RGB colors with shape ``broadcast(U, V).shape + (3,)``.
+
+    Construction Parameters
+    -----------------------
+    color_u, color_v : color-like
+        Basis colors for the U and V axes. Any Matplotlib-compatible color is
+        accepted, including hex strings, named colors, grayscale strings, RGB
+        tuples, and RGBA tuples. Alpha values are ignored.
+    background : color-like, default: "#000000"
+        Baseline color from which the two color vectors are computed.
+    top_scale : float, optional
+        Optional scaling applied to both perceptual color vectors. If ``None``, no
+        scaling is applied. If ``0.5``, the top-right corner becomes roughly the
+        average of the two color vectors instead of their full sum.
+    clip : bool, default: True
+        If True, clip converted RGB values to the displayable interval ``[0, 1]``.
+        If False, return the raw converted RGB values.
+    name : str, optional
+        Human-readable colormap name.
+    description : str, optional
+        Short user-facing description of the colormap.
+    umin, umax : float, optional
+        Stored default extent for the U coordinate.
+    vmin, vmax : float, optional
+        Stored default extent for the V coordinate.
+    unorm, vnorm : matplotlib.colors.Normalize, optional
+        Stored default normalizers for U and V.
+
+    Notes
+    -----
+    This class requires ``colorspacious`` for CIELab conversion.
+
+    Colormap objects are immutable. Methods such as ``with_extents()``,
+    ``with_norms()``, ``swapped()``, ``reversed_u()``, and ``reversed_v()`` return
+    new colormap objects and leave the original unchanged.
     """
 
     color_u: Any
@@ -121,28 +168,47 @@ def make_two_colors_cmap(
     clip: bool = True,
     name: Optional[str] = None,
 ) -> CMAP2D:
-    """Create a 2D colormap by adding two color vectors in perceptual space.
+    """Create a 2D colormap from two perceptual color vectors.
 
-    The colors are converted to CIELab. Then color_u and color_v are interpreted
-    as vectors away from a background color. U and V scale those two vectors.
+    The colors are converted to CIELab. ``color_u`` and ``color_v`` are interpreted
+    as vectors away from a background color. The returned colormap maps normalized U
+    and V coordinates by scaling those two vectors, adding them to the background,
+    and converting the result back to sRGB.
+
+    The returned object is callable:
+
+        colors = cmap(U, V)
+
+    ``U`` and ``V`` may be scalars or array-like objects. They are normalized
+    independently to the unit interval before being mapped to colors.
 
     Parameters
     ----------
-    color_u, color_v : array-like or str
-        Basis colors, either RGB arrays in [0, 1] or hex strings.
-    background : array-like or str
-        Baseline color. Default is black.
+    color_u, color_v : color-like
+        Basis colors for the U and V axes. Any Matplotlib-compatible color is
+        accepted, including hex strings, named colors, grayscale strings, RGB
+        tuples, and RGBA tuples. Alpha values are ignored.
+    background : color-like, default: "#000000"
+        Baseline color from which the two color vectors are computed.
     top_scale : float, optional
-        Optional scaling applied to the sum of the two perceptual vectors.
-        If None, no scaling is applied. If 0.5, then the top-right corner
-        becomes roughly the average of the two vectors instead of their sum.
-    clip : bool
-        If True, clip RGB values to [0, 1]. If False, return raw converted RGB.
+        Optional scaling applied to both perceptual color vectors. If ``None``, no
+        scaling is applied. If ``0.5``, the top-right corner becomes roughly the
+        average of the two color vectors instead of their full sum.
+    clip : bool, default: True
+        If True, clip converted RGB values to the displayable interval ``[0, 1]``.
+        If False, return the raw converted RGB values.
+    name : str, optional
+        Human-readable colormap name.
 
     Returns
     -------
-    CMAP2D
-        A callable cmap(U, V, **kwargs) returning RGB colors with shape U.shape + (3,).
+    Cmap2D
+        A callable 2D colormap returning RGB colors with shape
+        ``broadcast(U, V).shape + (3,)``.
+
+    Notes
+    -----
+    This constructor requires ``colorspacious`` for CIELab conversion.
     """
 
     return TwoColorsCmap2D(

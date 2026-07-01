@@ -10,40 +10,63 @@ from .cmap2d import Cmap2D
 
 @dataclass(frozen=True, kw_only=True)
 class RGBCmap2D(Cmap2D):
-    """ A simple 2D colormap that maps U and V to two of the RGB channels, and sets the third channel to zero. The
-    channels to use for U and V can be specified by the `channels` parameter. The normalization can be specified
-    either by providing Normalize objects or by providing min and max values. The normalization is applied
-    independently to U and V.
-    
-    Parameters
-    ----------
-    U : array-like
-        The values to map to the red channel.
-    V : array-like
-        The values to map to the green channel.
-    channels : str, optional
-        A string of length 2 that specifies which channels to use for U and V. The first character specifies the channel
-        for U and the second character specifies the channel for V. Each character must be one of 'R', 'G', or 'B'.
-        Default: 'RG'.
+    """Callable 2D colormap using two RGB channels as color axes.
+
+    An ``RGBCmap2D`` maps two scalar coordinates, ``U`` and ``V``, to RGB colors.
+    Instances are callable:
+
+        colors = cmap(U, V)
+
+    ``U`` and ``V`` may be scalars or array-like objects. They are normalized
+    independently to the unit interval before being mapped to colors. Inputs are
+    broadcast against each other, and the output has shape
+    ``broadcast(U, V).shape + (3,)``.
+
+    The ``channels`` field selects which RGB channel is controlled by each
+    coordinate. For example, with ``channels="GB"``, normalized U controls green,
+    normalized V controls blue, and red is set to zero.
+
+    Calling
+    -------
+    cmap(U, V, *, unorm=None, vnorm=None, umin=None, umax=None,
+        vmin=None, vmax=None)
+
+    U, V : array-like
+        Values to map to colors.
     unorm, vnorm : matplotlib.colors.Normalize, optional
-        The normalization to apply to U and V respectively. If None, a linear normalization will be applied using the min
-        and max of U and V. Default: None.
-    umin, umax : float, optional
-        The minimum and maximum values for the first color coordinate. If None, they will be set to the max and min of U.
-        If both this and unorm are provided, raise ValueError. Default: None.
-    vmin, vmax : float, optional
-        The minimum and maximum values for the second color coordinate. If None, they will be set to the max and min of V.
-        If both this and vnorm are provided, raise ValueError. Default: None.
+        Call-time normalizers for U and V. These override stored normalization
+        defaults for the corresponding coordinate.
+    umin, umax, vmin, vmax : float, optional
+        Call-time normalization extents. These override stored extent defaults for
+        the corresponding coordinate.
 
     Returns
     -------
     numpy.ndarray
-        An array of shape (N, 3) where N is the number of input points, and each row is an RGB color.
+        RGB colors with shape ``broadcast(U, V).shape + (3,)``.
 
-    Raises
-    ------
-    ValueError
-        If both unorm and one or both of umin and umax) are provided, or if both vnorm and one or both of vmin and vmax are provided.
+    Construction Parameters
+    -----------------------
+    channels : {"RG", "RB", "GB"}, default: "RG"
+        Two-character RGB channel specification. The first character specifies the
+        RGB channel controlled by U, and the second specifies the RGB channel
+        controlled by V.
+    name : str, optional
+        Human-readable colormap name.
+    description : str, optional
+        Short user-facing description of the colormap.
+    umin, umax : float, optional
+        Stored default extent for the U coordinate.
+    vmin, vmax : float, optional
+        Stored default extent for the V coordinate.
+    unorm, vnorm : matplotlib.colors.Normalize, optional
+        Stored default normalizers for U and V.
+
+    Notes
+    -----
+    Colormap objects are immutable. Methods such as ``with_extents()``,
+    ``with_norms()``, ``swapped()``, ``reversed_u()``, and ``reversed_v()`` return
+    new colormap objects and leave the original unchanged.
     """
 
     channels: str = 'RG'
@@ -94,40 +117,64 @@ def _combine_two_channels(ch1: NDArray, ch2: NDArray) -> NDArray:
 
 @dataclass(frozen=True, kw_only=True)
 class CMYCmap2D(Cmap2D):
-    """ A simple 2D colormap that maps U and V to two of the CMY channels, and sets the third channel to zero. The
-    channels to use for U and V can be specified by the `channels` parameter. The normalization can be specified
-    either by providing Normalize objects or by providing min and max values. The normalization is applied
-    independently to U and V.
-    
-    Parameters
-    ----------
-    U : array-like
-        The values to map to the red channel.
-    V : array-like
-        The values to map to the green channel.
-    channels : str, optional
-        A string of length 2 that specifies which channels to use for U and V. The first character specifies the channel
-        for U and the second character specifies the channel for V. Each character must be one of 'R', 'G', or 'B'.
-        Default: 'RG'.
+    """Callable 2D colormap using two CMY channels as color axes.
+
+    A ``CMYCmap2D`` maps two scalar coordinates, ``U`` and ``V``, to RGB colors.
+    Instances are callable:
+
+        colors = cmap(U, V)
+
+    ``U`` and ``V`` may be scalars or array-like objects. They are normalized
+    independently to the unit interval before being mapped to colors. Inputs are
+    broadcast against each other, and the output has shape
+    ``broadcast(U, V).shape + (3,)``.
+
+    The ``channels`` field selects which CMY color axis is controlled by each
+    coordinate. The selected CMY channels are converted to RGB before returning the
+    colors. For example, with ``channels="CY"``, normalized U controls cyan and
+    normalized V controls yellow.
+
+    Calling
+    -------
+    cmap(U, V, *, unorm=None, vnorm=None, umin=None, umax=None,
+        vmin=None, vmax=None)
+
+    U, V : array-like
+        Values to map to colors.
     unorm, vnorm : matplotlib.colors.Normalize, optional
-        The normalization to apply to U and V respectively. If None, a linear normalization will be applied using the min
-        and max of U and V. Default: None.
-    umin, umax : float, optional
-        The minimum and maximum values for the first color coordinate. If None, they will be set to the max and min of U.
-        If both this and unorm are provided, raise ValueError. Default: None.
-    vmin, vmax : float, optional
-        The minimum and maximum values for the second color coordinate. If None, they will be set to the max and min of V.
-        If both this and vnorm are provided, raise ValueError. Default: None.
+        Call-time normalizers for U and V. These override stored normalization
+        defaults for the corresponding coordinate.
+    umin, umax, vmin, vmax : float, optional
+        Call-time normalization extents. These override stored extent defaults for
+        the corresponding coordinate.
 
     Returns
     -------
     numpy.ndarray
-        An array of shape (N, 3) where N is the number of input points, and each row is an RGB color.
+        RGB colors with shape ``broadcast(U, V).shape + (3,)``.
 
-    Raises
-    ------
-    ValueError
-        If both unorm and one or both of umin and umax) are provided, or if both vnorm and one or both of vmin and vmax are provided.
+    Construction Parameters
+    -----------------------
+    channels : {"CM", "CY", "MY"}, default: "CM"
+        Two-character CMY channel specification. The first character specifies the
+        CMY color axis controlled by U, and the second specifies the CMY color axis
+        controlled by V.
+    name : str, optional
+        Human-readable colormap name.
+    description : str, optional
+        Short user-facing description of the colormap.
+    umin, umax : float, optional
+        Stored default extent for the U coordinate.
+    vmin, vmax : float, optional
+        Stored default extent for the V coordinate.
+    unorm, vnorm : matplotlib.colors.Normalize, optional
+        Stored default normalizers for U and V.
+
+    Notes
+    -----
+    Colormap objects are immutable. Methods such as ``with_extents()``,
+    ``with_norms()``, ``swapped()``, ``reversed_u()``, and ``reversed_v()`` return
+    new colormap objects and leave the original unchanged.
     """
 
     channels: str = 'CM'
@@ -163,37 +210,65 @@ def _combine_channels(ch1: NDArray, ch2: NDArray) -> tuple[NDArray, NDArray]:
 
 @dataclass(frozen=True, kw_only=True)
 class RGBCMYCmap2D(Cmap2D):
-    """ A simple 2D colormap that maps U to red and V to green. The blue channel is set to zero.
-    
-    Parameters
-    ----------
-    U : array-like
-        The values to map to the red channel.
-    V : array-like
-        The values to map to the green channel.
-    channels : str, optional
-        A string of length 2 that specifies which channels to use for U and V. The first character specifies the channel
-        for U and must be one of 'R', 'G' or 'B', and the second character specifies the channel for V and must be one of
-        'C', 'M' or 'Y'. Default: 'RC'.
+    """Callable 2D colormap using one RGB channel and one CMY channel.
+
+    An ``RGBCMYCmap2D`` maps two scalar coordinates, ``U`` and ``V``, to RGB
+    colors. Instances are callable:
+
+        colors = cmap(U, V)
+
+    ``U`` and ``V`` may be scalars or array-like objects. They are normalized
+    independently to the unit interval before being mapped to colors. Inputs are
+    broadcast against each other, and the output has shape
+    ``broadcast(U, V).shape + (3,)``.
+
+    The ``channels`` field selects one RGB channel for U and one CMY color axis for
+    V. The CMY axis is converted to RGB before returning the colors. For example,
+    with ``channels="RY"``, normalized U controls red and normalized V controls
+    yellow. When both axes contribute to the same RGB channel, that shared channel
+    is combined using the package's built-in averaging rule.
+
+    Calling
+    -------
+    cmap(U, V, *, unorm=None, vnorm=None, umin=None, umax=None,
+        vmin=None, vmax=None)
+
+    U, V : array-like
+        Values to map to colors.
     unorm, vnorm : matplotlib.colors.Normalize, optional
-        The normalization to apply to U and V respectively. If None, a linear normalization will be applied using the min
-        and max of U and V. Default: None.
-    umin, umax : float, optional
-        The minimum and maximum values for the first color coordinate. If None, they will be set to the max and min of U.
-        If both this and unorm are provided, raise ValueError. Default: None.
-    vmin, vmax : float, optional
-        The minimum and maximum values for the second color coordinate. If None, they will be set to the max and min of V.
-        If both this and vnorm are provided, raise ValueError. Default: None.
+        Call-time normalizers for U and V. These override stored normalization
+        defaults for the corresponding coordinate.
+    umin, umax, vmin, vmax : float, optional
+        Call-time normalization extents. These override stored extent defaults for
+        the corresponding coordinate.
 
     Returns
     -------
     numpy.ndarray
-        An array of shape (N, 3) where N is the number of input points, and each row is an RGB color.
+        RGB colors with shape ``broadcast(U, V).shape + (3,)``.
 
-    Raises
-    ------
-    ValueError
-        If both unorm and one or both of umin and umax) are provided, or if both vnorm and one or both of vmin and vmax are provided.
+    Construction Parameters
+    -----------------------
+    channels : {"RC", "RM", "RY", "GC", "GM", "GY", "BC", "BM", "BY"}, default: "RC"
+        Two-character channel specification. The first character specifies the RGB
+        channel controlled by U, and the second specifies the CMY color axis
+        controlled by V.
+    name : str, optional
+        Human-readable colormap name.
+    description : str, optional
+        Short user-facing description of the colormap.
+    umin, umax : float, optional
+        Stored default extent for the U coordinate.
+    vmin, vmax : float, optional
+        Stored default extent for the V coordinate.
+    unorm, vnorm : matplotlib.colors.Normalize, optional
+        Stored default normalizers for U and V.
+
+    Notes
+    -----
+    Colormap objects are immutable. Methods such as ``with_extents()``,
+    ``with_norms()``, ``swapped()``, ``reversed_u()``, and ``reversed_v()`` return
+    new colormap objects and leave the original unchanged.
     """
 
     channels: str = 'RC'
