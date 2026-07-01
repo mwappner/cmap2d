@@ -11,7 +11,6 @@ from .cmy import CMYCmap2D
 from .rgb import RGBCmap2D
 from .rgb_cmy import RGBCMYCmap2D
 
-
 RG_2Dcmap = RGBCmap2D(channels='RG', name='RG')
 """ A 2D colormap that maps U to red and V to green. The blue channel is set to zero. See RGBCmap2D for details.
 """
@@ -125,7 +124,18 @@ def get_2d_cmap(name: str) -> Cmap2D:
     return CMAPS[lookup_name]
 
 
-def show_2d_cmap(cmap: CMAP2D, ax:Optional[Axes] = None):
+def show_2d_cmap(
+    cmap: CMAP2D,
+    ax: Optional[Axes] = None,
+    *,
+    n: int = 128,
+    extent: tuple[float, float, float, float] = (0, 1, 0, 1),
+    xlabel: str = "U",
+    ylabel: str = "V",
+    title: Optional[str] = None,
+    origin: str = "lower",
+    **cmap_kwargs,
+):
     """ Plot a 2D colormap on a square, using coordinates as values. The result can be used as a colorbar of sorts.
     
     Parameters
@@ -137,10 +147,20 @@ def show_2d_cmap(cmap: CMAP2D, ax:Optional[Axes] = None):
     """
 
     # Create a 2D array of values
-    x = np.linspace(0, 1, 100)
-    y = np.linspace(0, 1, 100)
+    umin, umax, vmin, vmax = extent
+    x = np.linspace(umin, umax, n)
+    y = np.linspace(vmin, vmax, n)
     X, Y = np.meshgrid(x, y)
-    c = cmap(X.flatten(), Y.flatten())
+
+    norm_kwargs = dict(cmap_kwargs)
+    if norm_kwargs.get("unorm") is None:
+        norm_kwargs.setdefault("umin", umin)
+        norm_kwargs.setdefault("umax", umax)
+    if norm_kwargs.get("vnorm") is None:
+        norm_kwargs.setdefault("vmin", vmin)
+        norm_kwargs.setdefault("vmax", vmax)
+
+    c = cmap(X.flatten(), Y.flatten(), **norm_kwargs)
 
     # Reshape the first axis into a 2D array, leave the second axis as is (color channels)
     c = c.reshape(X.shape + (-1,))
@@ -148,14 +168,14 @@ def show_2d_cmap(cmap: CMAP2D, ax:Optional[Axes] = None):
     # Plot the colormap
     if ax is None:
         _, ax = plt.subplots()
-    ax.imshow(c, extent=(0, 1, 0, 1), origin='lower')
-    ax.set_xlabel('U')
-    ax.set_ylabel('V')
-    ax.set_title(getattr(cmap, "__name__", cmap.__class__.__name__))
+    ax.imshow(c, extent=extent, origin=origin)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title if title is not None else getattr(cmap, "__name__", cmap.__class__.__name__))
     return ax
 
 
-def show_2d_cmaps(cmaps=None, names=None, *, ncols=4, n=100, figsize=None, **kwargs):
+def show_2d_cmaps(cmaps=None, names=None, *, n=128, ncols=4, figsize=None, **cmap_kwargs):
     """Show a grid of 2D colormaps."""
 
     if cmaps is None:
@@ -178,8 +198,8 @@ def show_2d_cmaps(cmaps=None, names=None, *, ncols=4, n=100, figsize=None, **kwa
     y = np.linspace(0, 1, n)
     X, Y = np.meshgrid(x, y)
 
-    for ax, cmap, name in zip(axs.flat, cmaps, names):
-        c = cmap(X, Y, **kwargs)
+    for ax, cmap, name in zip(axs.flat, cmaps, names, strict=False):
+        c = cmap(X, Y, **cmap_kwargs)
         ax.imshow(c, extent=(0, 1, 0, 1), origin='lower')
         ax.set_xlabel('U')
         ax.set_ylabel('V')

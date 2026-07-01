@@ -102,15 +102,15 @@ def add_2d_colorbar(
     v = np.linspace(vmin, vmax, n)
     U, V = np.meshgrid(u, v)
 
-    C = cmap2d(
-        U,
-        V,
-        umin=umin,
-        umax=umax,
-        vmin=vmin,
-        vmax=vmax,
-        **cmap_kwargs,
-    )
+    norm_kwargs = dict(cmap_kwargs)
+    if norm_kwargs.get("unorm") is None:
+        norm_kwargs.setdefault("umin", umin)
+        norm_kwargs.setdefault("umax", umax)
+    if norm_kwargs.get("vnorm") is None:
+        norm_kwargs.setdefault("vmin", vmin)
+        norm_kwargs.setdefault("vmax", vmax)
+
+    C = cmap2d(U, V, **norm_kwargs)
 
     # Create the child axis.
     cax = _make_2d_colorbar_axis(ax, loc=loc, size=size, pad=pad)

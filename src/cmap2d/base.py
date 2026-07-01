@@ -1,10 +1,9 @@
-from matplotlib.colors import Normalize
-import numpy as np
-
 # typing imports
 from typing import Callable, Optional
-from numpy.typing import ArrayLike, NDArray
 
+import numpy as np
+from matplotlib.colors import Normalize
+from numpy.typing import ArrayLike, NDArray
 
 CMAP2D = Callable[..., NDArray]
 

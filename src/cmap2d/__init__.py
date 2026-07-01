@@ -1,6 +1,6 @@
+from .cbar_2d import add_2d_colorbar
 from .cmap2d import Cmap2D
 from .cmaps_2d import get_2d_cmap, list_2d_cmaps, show_2d_cmap, show_2d_cmaps
-from .cbar_2d import add_2d_colorbar
 from .cmy import CMYCmap2D
 from .rgb import RGBCmap2D
 from .rgb_cmy import RGBCMYCmap2D

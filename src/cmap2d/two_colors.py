@@ -1,14 +1,15 @@
 from dataclasses import dataclass, field
 
-import numpy as np
-from matplotlib.colors import to_rgb
-
 # typing imports
 from typing import Any, Optional
-from numpy.typing import ArrayLike, NDArray
+
+import numpy as np
+from matplotlib.colors import to_rgb
+from numpy.typing import NDArray
 
 from .base import CMAP2D
 from .cmap2d import Cmap2D
+
 
 def hex_to_rgb(hex_color: str) -> NDArray:
     """ Convert a hex color string to an RGB tuple with values in the range [0, 1]. """

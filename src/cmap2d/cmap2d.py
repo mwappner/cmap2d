@@ -30,13 +30,44 @@ class Cmap2D(ABC):
         umin: Optional[float] = None, umax: Optional[float] = None,
         vmin: Optional[float] = None, vmax: Optional[float] = None,
     ) -> NDArray:
+        u_extent_override = umin is not None or umax is not None
+        v_extent_override = vmin is not None or vmax is not None
+        u_norm_override = unorm is not None
+        v_norm_override = vnorm is not None
+
+        if u_norm_override:
+            effective_unorm = unorm
+            effective_umin = umin
+            effective_umax = umax
+        elif u_extent_override:
+            effective_unorm = None
+            effective_umin = self.umin if umin is None else umin
+            effective_umax = self.umax if umax is None else umax
+        else:
+            effective_unorm = self.unorm
+            effective_umin = self.umin
+            effective_umax = self.umax
+
+        if v_norm_override:
+            effective_vnorm = vnorm
+            effective_vmin = vmin
+            effective_vmax = vmax
+        elif v_extent_override:
+            effective_vnorm = None
+            effective_vmin = self.vmin if vmin is None else vmin
+            effective_vmax = self.vmax if vmax is None else vmax
+        else:
+            effective_vnorm = self.vnorm
+            effective_vmin = self.vmin
+            effective_vmax = self.vmax
+
         U_norm, V_norm = apply_normalization(U, V,
-            unorm=self.unorm if unorm is None else unorm,
-            vnorm=self.vnorm if vnorm is None else vnorm,
-            umin=self.umin if umin is None else umin,
-            umax=self.umax if umax is None else umax,
-            vmin=self.vmin if vmin is None else vmin,
-            vmax=self.vmax if vmax is None else vmax,
+            unorm=effective_unorm,
+            vnorm=effective_vnorm,
+            umin=effective_umin,
+            umax=effective_umax,
+            vmin=effective_vmin,
+            vmax=effective_vmax,
         )
 
         U_norm = np.asarray(U_norm)
@@ -58,6 +89,8 @@ class Cmap2D(ABC):
             umax=self.umax if umax is None else umax,
             vmin=self.vmin if vmin is None else vmin,
             vmax=self.vmax if vmax is None else vmax,
+            unorm=None if umin is not None or umax is not None else self.unorm,
+            vnorm=None if vmin is not None or vmax is not None else self.vnorm,
         )
 
     def with_norms(self, *,
@@ -66,6 +99,10 @@ class Cmap2D(ABC):
         return replace(self,
             unorm=self.unorm if unorm is None else unorm,
             vnorm=self.vnorm if vnorm is None else vnorm,
+            umin=None if unorm is not None else self.umin,
+            umax=None if unorm is not None else self.umax,
+            vmin=None if vnorm is not None else self.vmin,
+            vmax=None if vnorm is not None else self.vmax,
         )
 
     def swapped(self) -> Cmap2D:
