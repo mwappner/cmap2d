@@ -1,19 +1,20 @@
 import matplotlib
 import numpy as np
+import pytest
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 
 import cmap2d as c2d
-from cmap2d.registry import CMAPS
 
 
 def test_named_maps_are_callable_and_return_rgb_or_rgba():
     U = np.array([[0.0, 1.0], [0.5, 0.25]])
     V = np.array([[0.0, 1.0], [0.25, 0.5]])
 
-    for cmap in CMAPS.values():
+    for name in c2d.list_2d_cmaps():
+        cmap = c2d.get_2d_cmap(name)
         colors = cmap(U, V, umin=0, umax=1, vmin=0, vmax=1)
         assert callable(cmap)
         assert colors.shape[:2] == U.shape
@@ -25,11 +26,41 @@ def test_get_2d_cmap_and_list_2d_cmaps():
 
     assert callable(cmap)
     assert "RG" in c2d.list_2d_cmaps()
+    assert "GR" in c2d.list_2d_cmaps()
     assert len(c2d.list_2d_cmaps()) > 0
 
 
 def test_reversed_name_lookup_still_works():
-    assert c2d.get_2d_cmap("GR") is c2d.get_2d_cmap("RG")
+    rg = c2d.get_2d_cmap("RG")
+    gr = c2d.get_2d_cmap("GR")
+
+    assert gr.name == "GR"
+    np.testing.assert_allclose(
+        gr(1, 0, umin=0, umax=1, vmin=0, vmax=1),
+        rg(0, 1, umin=0, umax=1, vmin=0, vmax=1),
+    )
+
+
+def test_get_2d_cmap_returns_fresh_objects():
+    assert c2d.get_2d_cmap("GB") is not c2d.get_2d_cmap("GB")
+
+
+def test_cm_namespace_is_lazy_and_uses_reversed_aliases():
+    assert callable(c2d.cm.GB)
+    assert callable(c2d.cm.BG)
+    assert c2d.cm.GB is not c2d.cm.GB
+    assert "GB" in dir(c2d.cm)
+    assert "BG" in dir(c2d.cm)
+
+
+def test_cm_namespace_unknown_names_raise_attribute_error():
+    with pytest.raises(AttributeError):
+        _ = c2d.cm.DOES_NOT_EXIST
+
+
+def test_describe_2d_cmap_supports_aliases():
+    assert c2d.describe_2d_cmap("GB") == "Map U to green and V to blue."
+    assert c2d.describe_2d_cmap("BG") == "Alias of 'GB' with U and V axes swapped."
 
 
 def test_show_2d_cmap_accepts_cmap2d_object():

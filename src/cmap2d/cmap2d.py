@@ -16,6 +16,7 @@ class Cmap2D(ABC):
     """Runtime base class for 2D colormaps."""
 
     name: Optional[str] = None
+    description: Optional[str] = None
 
     umin: Optional[float] = None
     umax: Optional[float] = None
@@ -105,6 +106,9 @@ class Cmap2D(ABC):
             vmax=None if vnorm is not None else self.vmax,
         )
 
+    def with_name(self, name: Optional[str]) -> Cmap2D:
+        return replace(self, name=name)
+
     def swapped(self) -> Cmap2D:
         return SwappedCmap2D(base=self, **self._normalization_defaults())
 
@@ -117,6 +121,7 @@ class Cmap2D(ABC):
     def _normalization_defaults(self) -> dict:
         return {
             "name": self.name,
+            "description": self.description,
             "umin": self.umin,
             "umax": self.umax,
             "vmin": self.vmin,
