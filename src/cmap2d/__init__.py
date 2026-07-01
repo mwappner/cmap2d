@@ -3,7 +3,7 @@ from .cmap2d import Cmap2D
 from .colorbar import add_2d_colorbar
 from .constructors import TwoColorsCmap2D, make_two_colors_cmap
 from .registry import get_2d_cmap, list_2d_cmaps
-from .visualization import show_2d_cmap, show_2d_cmaps
+from .visualization import show_2d_cmap, show_2d_cmaps, extent_from_data
 
 __all__ = [
     'Cmap2D',
@@ -15,6 +15,7 @@ __all__ = [
     'list_2d_cmaps',
     'show_2d_cmap',
     'show_2d_cmaps',
+    'extent_from_data',
     'add_2d_colorbar',
     'make_two_colors_cmap',
 ]

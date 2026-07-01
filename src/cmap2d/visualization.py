@@ -95,3 +95,15 @@ def show_2d_cmaps(cmaps=None, names=None, *, n=128, ncols=4, figsize=None, **cma
 
     fig.tight_layout()
     return fig, axs
+
+def extent_from_data(U: np.ndarray, V: np.ndarray, 
+                     round: None | int = None):
+    """
+    Calculate the extent of the data after rounding if specified.
+    """
+    umin, umax = U.min(), U.max()
+    vmin, vmax = V.min(), V.max()
+    if round is not None:
+        umin, umax = np.round(umin, decimals=round), np.round(umax, decimals=round)
+        vmin, vmax = np.round(vmin, decimals=round), np.round(vmax, decimals=round)
+    return umin, umax, vmin, vmax
