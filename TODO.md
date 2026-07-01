@@ -19,6 +19,8 @@ Features:
   - countries
   - scatter
   - colormap map representation
+  
+- desaturate/lighten etc. What transformations make sense here?
 
 - Four color constructor (two color is a special case of this with two corners being black and white)
 

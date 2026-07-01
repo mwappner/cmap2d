@@ -32,4 +32,6 @@ Thumbs.db
 htmlcov/
 
 # Example outputs
-examples/output/
+examples/output/*
+!examples/output/.gitkeep
+!examples/output/basic_usage.png

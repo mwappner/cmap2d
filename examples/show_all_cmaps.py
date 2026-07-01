@@ -1,12 +1,13 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 
 import cmap2d as c2d
 
+output_dir = Path("examples/output")
+output_dir.mkdir(parents=True, exist_ok=True)
 
-def main() -> None:
-    c2d.show_2d_cmaps()
-    plt.show()
+fig, _ = c2d.show_2d_cmaps()
 
-
-if __name__ == "__main__":
-    main()
+fig.savefig(output_dir / "show_all_cmaps.png", dpi=180, bbox_inches="tight")
+plt.show()
