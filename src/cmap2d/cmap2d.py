@@ -1,0 +1,123 @@
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, replace
+from typing import Optional
+
+import numpy as np
+from matplotlib.colors import Normalize
+from numpy.typing import ArrayLike, NDArray
+
+from .base import apply_normalization
+
+
+@dataclass(frozen=True, kw_only=True)
+class Cmap2D(ABC):
+    """Runtime base class for 2D colormaps."""
+
+    name: Optional[str] = None
+
+    umin: Optional[float] = None
+    umax: Optional[float] = None
+    vmin: Optional[float] = None
+    vmax: Optional[float] = None
+
+    unorm: Optional[Normalize] = None
+    vnorm: Optional[Normalize] = None
+
+    def __call__(self, U: ArrayLike, V: ArrayLike, *,
+        unorm: Optional[Normalize] = None, vnorm: Optional[Normalize] = None,
+        umin: Optional[float] = None, umax: Optional[float] = None,
+        vmin: Optional[float] = None, vmax: Optional[float] = None,
+    ) -> NDArray:
+        U_norm, V_norm = apply_normalization(U, V,
+            unorm=self.unorm if unorm is None else unorm,
+            vnorm=self.vnorm if vnorm is None else vnorm,
+            umin=self.umin if umin is None else umin,
+            umax=self.umax if umax is None else umax,
+            vmin=self.vmin if vmin is None else vmin,
+            vmax=self.vmax if vmax is None else vmax,
+        )
+
+        U_norm = np.asarray(U_norm)
+        V_norm = np.asarray(V_norm)
+        U_norm, V_norm = np.broadcast_arrays(U_norm, V_norm)
+
+        return self._map_normalized(U_norm, V_norm)
+
+    @abstractmethod
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        """Map normalized U and V coordinates to RGB or RGBA colors."""
+
+    def with_extents(self, *,
+        umin: Optional[float] = None, umax: Optional[float] = None,
+        vmin: Optional[float] = None, vmax: Optional[float] = None,
+    ) -> Cmap2D:
+        return replace(self,
+            umin=self.umin if umin is None else umin,
+            umax=self.umax if umax is None else umax,
+            vmin=self.vmin if vmin is None else vmin,
+            vmax=self.vmax if vmax is None else vmax,
+        )
+
+    def with_norms(self, *,
+        unorm: Optional[Normalize] = None, vnorm: Optional[Normalize] = None,
+    ) -> Cmap2D:
+        return replace(self,
+            unorm=self.unorm if unorm is None else unorm,
+            vnorm=self.vnorm if vnorm is None else vnorm,
+        )
+
+    def swapped(self) -> Cmap2D:
+        return SwappedCmap2D(base=self, **self._normalization_defaults())
+
+    def reversed_u(self) -> Cmap2D:
+        return ReversedUCmap2D(base=self, **self._normalization_defaults())
+
+    def reversed_v(self) -> Cmap2D:
+        return ReversedVCmap2D(base=self, **self._normalization_defaults())
+
+    def _normalization_defaults(self) -> dict:
+        return {
+            "name": self.name,
+            "umin": self.umin,
+            "umax": self.umax,
+            "vmin": self.vmin,
+            "vmax": self.vmax,
+            "unorm": self.unorm,
+            "vnorm": self.vnorm,
+        }
+
+    @property
+    def __name__(self) -> str:
+        return self.name or self.__class__.__name__
+
+
+@dataclass(frozen=True, kw_only=True)
+class SwappedCmap2D(Cmap2D):
+    """A wrapper that swaps normalized U and V before mapping colors."""
+
+    base: Cmap2D
+
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        return self.base._map_normalized(V_norm, U_norm)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReversedUCmap2D(Cmap2D):
+    """A wrapper that reverses normalized U before mapping colors."""
+
+    base: Cmap2D
+
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        return self.base._map_normalized(1 - U_norm, V_norm)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ReversedVCmap2D(Cmap2D):
+    """A wrapper that reverses normalized V before mapping colors."""
+
+    base: Cmap2D
+
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        return self.base._map_normalized(U_norm, 1 - V_norm)

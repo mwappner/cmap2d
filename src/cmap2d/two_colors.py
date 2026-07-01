@@ -1,12 +1,14 @@
+from dataclasses import dataclass, field
+
 import numpy as np
-from colorspacious import cspace_convert
 from matplotlib.colors import to_rgb
 
 # typing imports
 from typing import Any, Optional
 from numpy.typing import ArrayLike, NDArray
 
-from .base import apply_normalization, CMAP2D
+from .base import CMAP2D
+from .cmap2d import Cmap2D
 
 def hex_to_rgb(hex_color: str) -> NDArray:
     """ Convert a hex color string to an RGB tuple with values in the range [0, 1]. """
@@ -35,23 +37,16 @@ def color_to_rgb_array(color: Any) -> NDArray[np.float64]:
 
     return np.asarray(to_rgb(color), dtype=float)
 
-def make_two_colors_cmap(
-    color1: NDArray | str,
-    color2: NDArray | str,
-    *,
-    background: NDArray | str = "#000000",
-    top_scale: Optional[float] = None,
-    clip: bool = True,
-    name: Optional[str] = None,
-) -> CMAP2D:
+@dataclass(frozen=True, kw_only=True)
+class TwoColorsCmap2D(Cmap2D):
     """Create a 2D colormap by adding two color vectors in perceptual space.
 
-    The colors are converted to CIELab. Then color1 and color2 are interpreted
+    The colors are converted to CIELab. Then color_u and color_v are interpreted
     as vectors away from a background color. U and V scale those two vectors.
 
     Parameters
     ----------
-    color1, color2 : array-like or str
+    color_u, color_v : array-like or str
         Basis colors, either RGB arrays in [0, 1] or hex strings.
     background : array-like or str
         Baseline color. Default is black.
@@ -68,42 +63,92 @@ def make_two_colors_cmap(
         A callable cmap(U, V, **kwargs) returning RGB colors with shape U.shape + (3,).
     """
 
-    rgb1 = color_to_rgb_array(color1)
-    rgb2 = color_to_rgb_array(color2)
-    rgb_bg = color_to_rgb_array(background)
+    color_u: Any
+    color_v: Any
+    background: Any = "#000000"
+    top_scale: Optional[float] = None
+    clip: bool = True
+    _Lab_bg: NDArray = field(init=False, repr=False)
+    _v1: NDArray = field(init=False, repr=False)
+    _v2: NDArray = field(init=False, repr=False)
 
-    Lab1 = cspace_convert(rgb1, "sRGB1", "CIELab")
-    Lab2 = cspace_convert(rgb2, "sRGB1", "CIELab")
-    Lab_bg = cspace_convert(rgb_bg, "sRGB1", "CIELab")
+    def __post_init__(self) -> None:
+        from colorspacious import cspace_convert
 
-    v1 = Lab1 - Lab_bg
-    v2 = Lab2 - Lab_bg
+        rgb_u = color_to_rgb_array(self.color_u)
+        rgb_v = color_to_rgb_array(self.color_v)
+        rgb_bg = color_to_rgb_array(self.background)
 
-    if top_scale is not None:
-        v1 = top_scale * v1
-        v2 = top_scale * v2
+        Lab_u = cspace_convert(rgb_u, "sRGB1", "CIELab")
+        Lab_v = cspace_convert(rgb_v, "sRGB1", "CIELab")
+        Lab_bg = cspace_convert(rgb_bg, "sRGB1", "CIELab")
 
-    def cmap(U: ArrayLike, V: ArrayLike, **kwargs) -> NDArray:
-        U_norm, V_norm = apply_normalization(U, V, **kwargs)
+        v1 = Lab_u - Lab_bg
+        v2 = Lab_v - Lab_bg
 
-        U_norm = np.asarray(U_norm)
-        V_norm = np.asarray(V_norm)
-        U_norm, V_norm = np.broadcast_arrays(U_norm, V_norm)
+        if self.top_scale is not None:
+            v1 = self.top_scale * v1
+            v2 = self.top_scale * v2
+
+        object.__setattr__(self, "_Lab_bg", Lab_bg)
+        object.__setattr__(self, "_v1", v1)
+        object.__setattr__(self, "_v2", v2)
+
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        from colorspacious import cspace_convert
 
         Lab = (
-            Lab_bg
-            + U_norm[..., None] * v1
-            + V_norm[..., None] * v2
+            self._Lab_bg
+            + U_norm[..., None] * self._v1
+            + V_norm[..., None] * self._v2
         )
 
         rgb = cspace_convert(Lab, "CIELab", "sRGB1")
 
-        if clip:
+        if self.clip:
             rgb = np.clip(rgb, 0, 1)
 
         return rgb
 
-    if name is not None:
-        cmap.__name__ = name
 
-    return cmap
+def make_two_colors_cmap(
+    color_u: NDArray | str,
+    color_v: NDArray | str,
+    *,
+    background: NDArray | str = "#000000",
+    top_scale: Optional[float] = None,
+    clip: bool = True,
+    name: Optional[str] = None,
+) -> CMAP2D:
+    """Create a 2D colormap by adding two color vectors in perceptual space.
+
+    The colors are converted to CIELab. Then color_u and color_v are interpreted
+    as vectors away from a background color. U and V scale those two vectors.
+
+    Parameters
+    ----------
+    color_u, color_v : array-like or str
+        Basis colors, either RGB arrays in [0, 1] or hex strings.
+    background : array-like or str
+        Baseline color. Default is black.
+    top_scale : float, optional
+        Optional scaling applied to the sum of the two perceptual vectors.
+        If None, no scaling is applied. If 0.5, then the top-right corner
+        becomes roughly the average of the two vectors instead of their sum.
+    clip : bool
+        If True, clip RGB values to [0, 1]. If False, return raw converted RGB.
+
+    Returns
+    -------
+    CMAP2D
+        A callable cmap(U, V, **kwargs) returning RGB colors with shape U.shape + (3,).
+    """
+
+    return TwoColorsCmap2D(
+        color_u=color_u,
+        color_v=color_v,
+        background=background,
+        top_scale=top_scale,
+        clip=clip,
+        name=name,
+    )
