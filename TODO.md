@@ -3,6 +3,13 @@ Examples:
   - tissue with some map, using the show dots on cbar map feature
   - all map construction methods
 
+- Make them into script-like examples
+
+---------------------------------
+
+- For pre-built maps, migrate to on the fly building, maybe? This would require modifying get_cmap to route to an RGB/CMY/RBGCMY cmap builder. Make it accept any order of the letters. This can be done by having a set order nad calling `swap` on the map built.
+
+- Package colormaps into `cm`, like other colormap libraries do.
 
 ---------------------------------
 

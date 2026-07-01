@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import Normalize
 
 import cmap2d as c2d
-from cmap2d.cmaps_2d import CMAPS
+from cmap2d.registry import CMAPS
 
 
 def test_named_maps_are_callable_and_return_rgb_or_rgba():

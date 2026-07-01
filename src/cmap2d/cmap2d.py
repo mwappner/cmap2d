@@ -8,7 +8,7 @@ import numpy as np
 from matplotlib.colors import Normalize
 from numpy.typing import ArrayLike, NDArray
 
-from .base import apply_normalization
+from ._normalize import apply_normalization
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -126,7 +126,7 @@ class Cmap2D(ABC):
         }
 
     @property
-    def __name__(self) -> str:
+    def __name__(self) -> str: # type: ignore (override)
         return self.name or self.__class__.__name__
 
 

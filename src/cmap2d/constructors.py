@@ -7,7 +7,7 @@ import numpy as np
 from matplotlib.colors import to_rgb
 from numpy.typing import NDArray
 
-from .base import CMAP2D
+from ._typing import CMAP2D
 from .cmap2d import Cmap2D
 
 

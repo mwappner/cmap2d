@@ -1,11 +1,10 @@
 # typing imports
-from typing import Callable, Optional
+from typing import Optional
 
 import numpy as np
 from matplotlib.colors import Normalize
 from numpy.typing import ArrayLike, NDArray
 
-CMAP2D = Callable[..., NDArray]
 
 def apply_normalization_1D(arr: ArrayLike, norm: Optional[Normalize] = None, 
                            vmin: Optional[float] = None, vmax: Optional[float] = None) -> NDArray:

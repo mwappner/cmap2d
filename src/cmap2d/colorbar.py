@@ -6,7 +6,7 @@ from typing import Literal, Optional
 import numpy as np
 from matplotlib.axes import Axes
 
-from .base import CMAP2D
+from ._typing import CMAP2D
 
 Colorbar2DLoc = Literal[
     "upper left",
