@@ -5,8 +5,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import cmap2d as c2d
+from cmap2d._demo import _load_example_polygons
 from cmap2d._plot_utils import coerce_points, extent_from_data
-from cmap2d.visualization import _load_example_polygons
 
 
 def test_show_2d_cmap_accepts_string_name():

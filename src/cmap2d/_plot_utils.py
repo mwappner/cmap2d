@@ -3,8 +3,8 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from .registry import get_2d_cmap
 from ._typing import CMAP2D
+from .registry import get_2d_cmap
 
 DEFAULT_POINTS_KWARGS = {
     "s": 8,
@@ -81,8 +81,8 @@ def resolve_pad(arrmin: float, arrmax: float, pad: float | str = 0.0) -> float:
         if pad.endswith("%"):
             try:
                 percentage = float(pad[:-1]) / 100.0
-            except ValueError:
-                raise ValueError(f"Invalid percentage padding: {pad}")
+            except ValueError as exc:
+                raise ValueError(f"Invalid percentage padding: {pad}") from exc
             data_range = arrmax - arrmin
             return data_range * percentage
         else:

@@ -1,5 +1,5 @@
 import math
-from typing import  Optional
+from typing import Optional
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -8,8 +8,8 @@ from matplotlib.axes import Axes
 from ._plot_utils import (
     coerce_points,
     points_scatter_kwargs,
-    resolve_extent,
     resolve_cmap2d,
+    resolve_extent,
 )
 from ._typing import CMAP2D
 from .registry import get_2d_cmap, list_2d_cmaps

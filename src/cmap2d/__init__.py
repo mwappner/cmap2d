@@ -1,4 +1,6 @@
 from ._builtin import CMYCmap2D, RGBCmap2D, RGBCMYCmap2D
+from ._demo import show_cmap_in_use
+from ._plot_utils import extent_from_data
 from .cmap2d import Cmap2D
 from .colorbar import add_2d_colorbar
 from .constructors import TwoColorsCmap2D, make_two_colors_cmap
@@ -10,8 +12,6 @@ from .registry import (
     list_canonical_2d_cmaps,
 )
 from .visualization import show_2d_cmap, show_2d_cmaps
-from ._demo import show_cmap_in_use
-from ._plot_utils import extent_from_data
 
 __all__ = [
     'Cmap2D',

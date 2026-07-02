@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import cmap2d as c2d
 
 output_dir = Path("examples/output")

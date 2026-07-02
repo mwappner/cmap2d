@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.collections import PatchCollection
-from matplotlib.patches import Polygon, Ellipse
+from matplotlib.patches import Ellipse, Polygon
 
 from ._plot_utils import (
     extent_from_data,
