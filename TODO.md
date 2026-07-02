@@ -1,15 +1,8 @@
 Examples:
   - countries with putple-red-black-white
-  - tissue with some map, using the show dots on cbar map feature
-  - all map construction methods
+  - voronoi tissue with some map, using the show dots on cbar map feature
 
-- Make them into script-like examples
-
----------------------------------
-
-- For pre-built maps, migrate to on the fly building, maybe? This would require modifying get_cmap to route to an RGB/CMY/RBGCMY cmap builder. Make it accept any order of the letters. This can be done by having a set order nad calling `swap` on the map built.
-
-- Package colormaps into `cm`, like other colormap libraries do.
+How do we do this without forcing a bunch of heavy dependencies?
 
 ---------------------------------
 
@@ -20,13 +13,10 @@ Features:
   - scatter
   - colormap map representation
   
-- desaturate/lighten etc. What transformations make sense here?
+- desaturate/lighten etc. What transformations make sense here? Basically, I want to be able to emulate thins like setting alpha=0.5 on a white/black baground. These would be implemented as constructor methods like `reversed_u` and `with_bounds`, returning a new instance of the cmap.
 
-- Four color constructor (two color is a special case of this with two corners being black and white)
-
-- Add one categorical axis (hue: categorical; brightness: continuos)?
+- Four color constructor: define colors for the four conrners and do a perceptual average over them. Sounds similar to what the two-color constuctor does, where that one is using a kind of four-corner one with the two main colors in oposite (0, 1) and (1, 0) corners, uses `background` in the (0, 0) corner and the scaled sum in the (1, 1) corner.
 
 - Add maps from https://kops.uni-konstanz.de/server/api/core/bitstreams/4e47f02e-fd9d-4317-90b4-78dd2a6c43b0/content
 
-- Add `_f` to swap U and V channels (for named cmaps such as "CR", this can be archive by exposing a new name "RC", so `_f` would only be used for named cmaps collected form literature)
-- Add `_r` to flip direction of V and U axes (come up with a way to do it for only one axis?)
+- Add one categorical axis (hue: categorical; brightness: continuos)? Maybe that's out of scope. It's mostly a nicety: rather than doing something like `cmaps = 'Reds', 'Greens', 'Blues'` and index inot that with the categorical axis, this would generate a set amount of categorical colors (maybe from a cube? any categorical cmap should do) and add a saturation/lightness gradient to each of those to build cmaps. I think this is probably a completely different api.

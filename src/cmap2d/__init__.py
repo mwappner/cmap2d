@@ -9,7 +9,9 @@ from .registry import (
     list_2d_cmaps,
     list_canonical_2d_cmaps,
 )
-from .visualization import extent_from_data, show_2d_cmap, show_2d_cmaps
+from .visualization import show_2d_cmap, show_2d_cmaps
+from ._demo import show_cmap_in_use
+from ._plot_utils import extent_from_data
 
 __all__ = [
     'Cmap2D',
@@ -24,6 +26,7 @@ __all__ = [
     'describe_2d_cmap',
     'show_2d_cmap',
     'show_2d_cmaps',
+    'show_cmap_in_use',
     'extent_from_data',
     'add_2d_colorbar',
     'make_two_colors_cmap',

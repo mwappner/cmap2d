@@ -1,20 +1,28 @@
 import math
-from typing import Optional
+from typing import  Optional
 
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 
+from ._plot_utils import (
+    coerce_points,
+    points_scatter_kwargs,
+    resolve_extent,
+    resolve_cmap2d,
+)
 from ._typing import CMAP2D
 from .registry import get_2d_cmap, list_2d_cmaps
 
 
 def show_2d_cmap(
-    cmap: CMAP2D,
+    cmap: CMAP2D | str,
     ax: Optional[Axes] = None,
     *,
     n: int = 128,
-    extent: tuple[float, float, float, float] = (0, 1, 0, 1),
+    extent: tuple[float, float, float, float] | None = None,
+    points=None,
+    points_kwargs=None,
     xlabel: str = "U",
     ylabel: str = "V",
     title: Optional[str] = None,
@@ -30,6 +38,10 @@ def show_2d_cmap(
     ax : matplotlib.axes.Axes, optional
         The axes to plot on. If None, a new figure and axes will be created.
     """
+
+    cmap = resolve_cmap2d(cmap)
+    points_arr = coerce_points(points)
+    extent, hide_ticks = resolve_extent(extent, points_arr)
 
     # Create a 2D array of values
     umin, umax, vmin, vmax = extent
@@ -54,9 +66,14 @@ def show_2d_cmap(
     if ax is None:
         _, ax = plt.subplots()
     ax.imshow(c, extent=extent, origin=origin) # type: ignore (we are restricting the type of `origin`)
+    if points_arr is not None:
+        ax.scatter(points_arr[:, 0], points_arr[:, 1], **points_scatter_kwargs(points_kwargs))
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     ax.set_title(title if title is not None else getattr(cmap, "__name__", cmap.__class__.__name__))
+    if hide_ticks:
+        ax.set_xticks([])
+        ax.set_yticks([])
     return ax
 
 
@@ -95,15 +112,3 @@ def show_2d_cmaps(cmaps=None, names=None, *, n=128, ncols=4, figsize=None, **cma
 
     fig.tight_layout()
     return fig, axs
-
-def extent_from_data(U: np.ndarray, V: np.ndarray, 
-                     round: None | int = None):
-    """
-    Calculate the extent of the data after rounding if specified.
-    """
-    umin, umax = U.min(), U.max()
-    vmin, vmax = V.min(), V.max()
-    if round is not None:
-        umin, umax = np.round(umin, decimals=round), np.round(umax, decimals=round)
-        vmin, vmax = np.round(vmin, decimals=round), np.round(vmax, decimals=round)
-    return umin, umax, vmin, vmax

@@ -6,6 +6,7 @@ from typing import Literal, Optional
 import numpy as np
 from matplotlib.axes import Axes
 
+from ._plot_utils import coerce_points, points_scatter_kwargs, resolve_extent
 from ._typing import CMAP2D
 
 Colorbar2DLoc = Literal[
@@ -29,10 +30,12 @@ def add_2d_colorbar(
     cmap2d: CMAP2D,
     *,
     loc: Colorbar2DLoc = "upper right",
-    size: float | tuple[float, float] = 0.25,
+    size: float | tuple[float, float] = 0.15,
     pad: float = 0.03,
-    extent: tuple[float, float, float, float] = (0, 1, 0, 1),
+    extent: tuple[float, float, float, float] | None = None,
     n: int = 128,
+    points=None,
+    points_kwargs=None,
     xlabel: Optional[str] = None,
     ylabel: Optional[str] = None,
     xticks: Optional[Sequence[float]] = None,
@@ -95,6 +98,8 @@ def add_2d_colorbar(
         The colorbar axis.
     """
 
+    points_arr = coerce_points(points)
+    extent, hide_ticks = resolve_extent(extent, points_arr)
     umin, umax, vmin, vmax = extent
 
     # Sample the 2D color map.
@@ -127,12 +132,15 @@ def add_2d_colorbar(
     cax.set_ylim(vmin, vmax)
 
     if xticks is None:
-        xticks = [umin, umax]
+        xticks = [] if hide_ticks else [umin, umax]
     if yticks is None:
-        yticks = [vmin, vmax]
+        yticks = [] if hide_ticks else [vmin, vmax]
 
     cax.set_xticks(xticks)
     cax.set_yticks(yticks)
+
+    if points_arr is not None:
+        cax.scatter(points_arr[:, 0], points_arr[:, 1], **points_scatter_kwargs(points_kwargs))
 
     if x_ticklabels is not None:
         cax.set_xticklabels(x_ticklabels)

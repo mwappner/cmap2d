@@ -52,6 +52,12 @@ c2d.show_2d_cmaps()
 More runnable, notebook-cell-style examples live in `examples/` and save figures
 to `examples/output/`.
 
+## Show Colormaps In Use
+
+```python
+fig, ax, cbar_ax = c2d.show_cmap_in_use("RG", kind="voronoi")
+```
+
 ## Two-Color Maps
 
 ```python
