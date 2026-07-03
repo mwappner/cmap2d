@@ -19,25 +19,20 @@ import numpy as np
 import matplotlib.pyplot as plt
 import cmap2d as c2d
 
-output_dir = Path("examples/output")
-output_dir.mkdir(parents=True, exist_ok=True)
-
-u = np.linspace(0, 1, 200)
-v = np.linspace(0, 1, 200)
-U, V = np.meshgrid(u, v)
+X, Y = np.meshgrid(np.linspace(0, 2, 200), np.linspace(0, 2, 200))
+U = np.cos(2 * np.pi * X) + np.sin(2 * np.pi * Y)
+V = np.sin(2 * np.pi * X) + np.cos(2 * np.pi * Y)
 
 cmap = c2d.get_2d_cmap("RG")
 C = cmap(U, V)
 
 fig, ax = plt.subplots()
-ax.imshow(C, origin="lower", extent=(0, 1, 0, 1))
+ax.imshow(C)
 ax.set_xlabel("U")
 ax.set_ylabel("V")
 ax.set_title("RG 2D colormap")
-c2d.add_2d_colorbar(ax, cmap, xlabel="U", ylabel="V")
+c2d.add_2d_colorbar(ax, cmap, xlabel="U", ylabel="V", extent=c2d.extent_from_data(U, V))
 
-fig.savefig(output_dir / "basic_usage.png", dpi=180, bbox_inches="tight")
-plt.show()
 ```
 
 ![Basic usage output](examples/output/basic_usage.png)
@@ -58,10 +53,25 @@ to `examples/output/`.
 fig, ax, cbar_ax = c2d.show_cmap_in_use("RG", kind="voronoi")
 ```
 
+### Appearance Mutators
+
+Colormaps are immutable. Appearance transformations return new colormap objects:
+
+```python
+cmap = c2d.cm.RG
+
+GR = cmap.swapped()
+reversed_u = cmap.reversed_u
+reversed_v = cmap.reversed_v
+lighter = cmap.lightened(0.4)
+darker = cmap.darkened(0.4)
+desat = cmap.desaturated(0.7)
+on_blue = cmap.with_alpha(0.7, background="blue")
+```
+
 ## Two-Color Maps
 
 ```python
 cmap = c2d.make_two_colors_cmap("tab:blue", "tab:orange", background="black")
 ```
 
-The API is still V0 and may change.

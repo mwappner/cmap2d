@@ -2,12 +2,13 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, replace
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 from matplotlib.colors import Normalize
 from numpy.typing import ArrayLike, NDArray
 
+from ._color_utils import adjust_colors_saturation, blend_colors_with_background
 from ._normalize import apply_normalization
 
 
@@ -69,8 +70,9 @@ numpy.ndarray
 Notes
 -----
 Colormap objects are immutable. Methods such as ``with_extents()``,
-``with_norms()``, ``swapped()``, ``reversed_u()``, and ``reversed_v()`` return
-new colormap objects and leave the original unchanged.
+``with_norms()``, ``swapped()``, ``reversed_u()``, ``reversed_v()``,
+``lightened()``, ``darkened()``, and ``desaturated()`` return new colormap
+objects and leave the original unchanged.
 
 Subclasses implement ``_map_normalized(U_norm, V_norm)``, which receives
 already-normalized coordinates in the unit interval and returns RGB or RGBA
@@ -174,16 +176,94 @@ colors.
         )
 
     def with_name(self, name: Optional[str]) -> Cmap2D:
+        """Return a new colormap with the given name."""
         return replace(self, name=name)
 
     def swapped(self) -> Cmap2D:
+        """Return a new colormap with U and V axes swapped."""
         return SwappedCmap2D(base=self, **self._normalization_defaults())
 
     def reversed_u(self) -> Cmap2D:
+        """Return a new colormap with the U axis reversed."""
         return ReversedUCmap2D(base=self, **self._normalization_defaults())
 
     def reversed_v(self) -> Cmap2D:
+        """Return a new colormap with the V axis reversed."""
         return ReversedVCmap2D(base=self, **self._normalization_defaults())
+
+    def with_alpha(self, alpha: float = 1.0, background: Any = "white") -> Cmap2D:
+        """Return a new colormap that blends with a background color. The resulting
+        colors do not gain the corresponding alpha channel. Instead, they are modified
+        as if they were blended with the background color using the given alpha value.
+        This is useful for creating a "whitened" or "darkened" version of a colormap
+        for use on light or dark backgrounds.
+        """
+        _validate_fraction("alpha", alpha)
+        return AlphaBlendedCmap2D(
+            base=self,
+            alpha=alpha,
+            background=background,
+            **self._transformation_defaults(f"with_alpha({alpha:g})"),
+        )
+
+    def lightened(self, amount: float = 0.5) -> Cmap2D:
+        """Return a new colormap that is lightened by blending with a white background."""
+        _validate_fraction("amount", amount)
+        return AlphaBlendedCmap2D(
+            base=self,
+            alpha=1 - amount,
+            background="white",
+            **self._transformation_defaults(f"lightened({amount:g})"),
+        )
+
+    def darkened(self, amount: float = 0.5) -> Cmap2D:
+        """Return a new colormap that is darkened by blending with a black background."""
+        _validate_fraction("amount", amount)
+        return AlphaBlendedCmap2D(
+            base=self,
+            alpha=1 - amount,
+            background="black",
+            **self._transformation_defaults(f"darkened({amount:g})"),
+        )
+
+    def with_saturation(self, amount: float = 1.0) -> Cmap2D:
+        """
+        Return a new colormap that is adjusted in saturation by the given amount.
+        A value of 1.0 leaves saturation unchanged, values less than 1.0 desaturate
+        the colors, and values greater than 1.0 increase saturation.
+        """
+        _validate_non_negative("amount", amount)
+        return SaturationAdjustedCmap2D(
+            base=self,
+            amount=amount,
+            **self._transformation_defaults(f"with_saturation({amount:g})"),
+        )
+
+    def desaturated(self, amount: float = 0.5) -> Cmap2D:
+        """
+        Return a new colormap that is desaturated by the given amount. A value
+        of 0.0 leaves saturation unchanged, and a value of 1.0 fully desaturates
+        the colors to grayscale.
+        """
+        _validate_fraction("amount", amount)
+        return SaturationAdjustedCmap2D(
+            base=self,
+            amount=1 - amount,
+            **self._transformation_defaults(f"desaturated({amount:g})"),
+        )
+
+    def saturated(self, amount: float = 1.5) -> Cmap2D:
+        """
+        Return a new colormap that is saturated by the given amount. A value
+        of 1.0 leaves saturation unchanged, and values greater than 1.0
+        increase saturation.
+        """
+        _validate_non_negative("amount", amount)
+        return SaturationAdjustedCmap2D(
+            base=self,
+            amount=amount,
+            **self._transformation_defaults(f"saturated({amount:g})"),
+        )
 
     def _normalization_defaults(self) -> dict:
         return {
@@ -197,6 +277,11 @@ colors.
             "vnorm": self.vnorm,
         }
 
+    def _transformation_defaults(self, transform_name: str) -> dict:
+        defaults = self._normalization_defaults()
+        defaults["name"] = f"{self.__name__}.{transform_name}"
+        return defaults
+
     @property
     def __name__(self) -> str: # type: ignore (override)
         return self.name or self.__class__.__name__
@@ -208,6 +293,9 @@ class SwappedCmap2D(Cmap2D):
 
     base: Cmap2D
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "__doc__", self.base.__doc__)
+
     def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
         return self.base._map_normalized(V_norm, U_norm)
 
@@ -217,6 +305,9 @@ class ReversedUCmap2D(Cmap2D):
     """A wrapper that reverses normalized U before mapping colors."""
 
     base: Cmap2D
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "__doc__", self.base.__doc__)
 
     def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
         return self.base._map_normalized(1 - U_norm, V_norm)
@@ -228,5 +319,57 @@ class ReversedVCmap2D(Cmap2D):
 
     base: Cmap2D
 
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "__doc__", self.base.__doc__)
+
+
     def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
         return self.base._map_normalized(U_norm, 1 - V_norm)
+
+
+@dataclass(frozen=True, kw_only=True)
+class AlphaBlendedCmap2D(Cmap2D):
+    """A wrapper that blends a colormap with a background color."""
+
+    base: Cmap2D
+    alpha: float = 1.0
+    background: Any = "white"
+
+    def __post_init__(self) -> None:
+        _validate_fraction("alpha", self.alpha)
+        object.__setattr__(self, "__doc__", self.base.__doc__)
+
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        colors = self.base._map_normalized(U_norm, V_norm)
+        return blend_colors_with_background(
+            colors,
+            alpha=self.alpha,
+            background=self.background,
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SaturationAdjustedCmap2D(Cmap2D):
+    """A wrapper that multiplies RGB saturation in HLS space."""
+
+    base: Cmap2D
+    amount: float = 1.0
+
+    def __post_init__(self) -> None:
+        _validate_non_negative("amount", self.amount)
+        object.__setattr__(self, "__doc__", self.base.__doc__)
+
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        colors = self.base._map_normalized(U_norm, V_norm)
+        return adjust_colors_saturation(colors, self.amount)
+
+
+def _validate_fraction(name: str, value: float) -> None:
+    if not 0 <= value <= 1:
+        raise ValueError(f"{name} must be between 0 and 1.")
+
+
+def _validate_non_negative(name: str, value: float) -> None:
+    if value < 0:
+        raise ValueError(f"{name} must be non-negative.")
+    

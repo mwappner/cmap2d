@@ -4,28 +4,29 @@ from dataclasses import dataclass, field
 from typing import Any, Optional
 
 import numpy as np
-from matplotlib.colors import to_rgb
 from numpy.typing import NDArray
 
+from . import _color_utils
 from ._typing import CMAP2D
 from .cmap2d import Cmap2D
 
 
 def hex_to_rgb(hex_color: str) -> NDArray:
     """ Convert a hex color string to an RGB tuple with values in the range [0, 1]. """
-    hex_color = hex_color.lstrip('#')
-    return np.array([int(hex_color[i:i+2], 16) / 255 for i in (0, 2, 4)]) # type: ignore (mypy doesn't realize this is always a 3-tuple)
+    return _color_utils.hex_to_rgb(hex_color)
 
-def ensure_color_array(color: NDArray|str) -> NDArray:
+
+def ensure_color_array(color: NDArray | str) -> NDArray:
     if isinstance(color, str):
         return hex_to_rgb(color)
     return color
+
 
 def color_to_rgb_array(color: Any) -> NDArray[np.float64]:
     """Convert any Matplotlib-compatible color to an RGB numpy array in [0, 1].
 
     Accepts, for example:
-    - hex strings: "#3B8BF4"
+    - hex strings: "#3B8BF4" or "3B8BF4"
     - named colors: "red", "black", "white"
     - Tableau colors: "tab:blue"
     - XKCD colors: "xkcd:sky blue"
@@ -35,8 +36,8 @@ def color_to_rgb_array(color: Any) -> NDArray[np.float64]:
 
     Alpha is ignored.
     """
+    return _color_utils.color_to_rgb_array(color)
 
-    return np.asarray(to_rgb(color), dtype=float)
 
 @dataclass(frozen=True, kw_only=True)
 class TwoColorsCmap2D(Cmap2D):
