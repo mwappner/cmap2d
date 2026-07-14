@@ -16,6 +16,7 @@ from .registry import (
     list_2d_cmaps,
     list_canonical_2d_cmaps,
 )
+from .sampled import SampledCmap2D, make_cmap_from_image, make_sampled_cmap, sample_cmap
 from .visualization import show_2d_cmap, show_2d_cmaps
 
 __all__ = [
@@ -25,6 +26,7 @@ __all__ = [
     'RGBCMYCmap2D',
     'TwoColorsCmap2D',
     'FourCornersCmap2D',
+    'SampledCmap2D',
     'cm',
     'get_2d_cmap',
     'list_2d_cmaps',
@@ -37,4 +39,7 @@ __all__ = [
     'add_2d_colorbar',
     'make_two_colors_cmap',
     'make_four_corners_cmap',
+    'make_sampled_cmap',
+    'make_cmap_from_image',
+    'sample_cmap',
 ]

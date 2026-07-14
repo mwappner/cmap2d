@@ -90,3 +90,17 @@ cmap = c2d.make_four_corners_cmap(
 ```
 
 The colors are interpolated in CIELab space.
+
+## Sampled/Image-Based Colormaps
+
+A 2D colormap can also be backed by a sampled image/LUT:
+
+```python
+lut = c2d.sample_cmap(c2d.cm.RG, n=128)
+sampled = c2d.make_sampled_cmap(lut)
+
+from_image = c2d.make_cmap_from_image("my_2d_cmap.png")
+```
+
+LUTs use shape `(n_v, n_u, 3)` or `(n_v, n_u, 4)`, where the first axis is V and
+the second axis is U.

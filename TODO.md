@@ -1,5 +1,3 @@
-- Four color constructor: define colors for the four conrners and do a perceptual average over them. Sounds similar to what the two-color constuctor does, where that one is using a kind of four-corner one with the two main colors in oposite (0, 1) and (1, 0) corners, uses `background` in the (0, 0) corner and the scaled sum in the (1, 1) corner.
-
 - Add maps from https://kops.uni-konstanz.de/server/api/core/bitstreams/4e47f02e-fd9d-4317-90b4-78dd2a6c43b0/content
 
 - Add one categorical axis (hue: categorical; brightness: continuos)? Maybe that's out of scope. It's mostly a nicety: rather than doing something like `cmaps = 'Reds', 'Greens', 'Blues'` and index inot that with the categorical axis, this would generate a set amount of categorical colors (maybe from a cube? any categorical cmap should do) and add a saturation/lightness gradient to each of those to build cmaps. I think this is probably a completely different api.
