@@ -3,7 +3,12 @@ from ._demo import show_cmap_in_use
 from ._plot_utils import extent_from_data
 from .cmap2d import Cmap2D
 from .colorbar import add_2d_colorbar
-from .constructors import TwoColorsCmap2D, make_two_colors_cmap
+from .constructors import (
+    FourCornersCmap2D,
+    TwoColorsCmap2D,
+    make_four_corners_cmap,
+    make_two_colors_cmap,
+)
 from .registry import (
     cm,
     describe_2d_cmap,
@@ -19,6 +24,7 @@ __all__ = [
     'CMYCmap2D',
     'RGBCMYCmap2D',
     'TwoColorsCmap2D',
+    'FourCornersCmap2D',
     'cm',
     'get_2d_cmap',
     'list_2d_cmaps',
@@ -30,4 +36,5 @@ __all__ = [
     'extent_from_data',
     'add_2d_colorbar',
     'make_two_colors_cmap',
+    'make_four_corners_cmap',
 ]

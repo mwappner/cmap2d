@@ -53,7 +53,7 @@ to `examples/output/`.
 fig, ax, cbar_ax = c2d.show_cmap_in_use("RG", kind="voronoi")
 ```
 
-### Appearance Mutators
+## Appearance Mutators
 
 Colormaps are immutable. Appearance transformations return new colormap objects:
 
@@ -75,3 +75,18 @@ on_blue = cmap.with_alpha(0.7, background="blue")
 cmap = c2d.make_two_colors_cmap("tab:blue", "tab:orange", background="black")
 ```
 
+## Four-Corner Colormaps
+
+You can define a 2D colormap by specifying the four colors at the corners of the
+U/V plane:
+
+```python
+cmap = c2d.make_four_corners_cmap(
+    c00="black",      # U=0, V=0
+    c10="tab:red",    # U=1, V=0
+    c01="tab:blue",   # U=0, V=1
+    c11="white",      # U=1, V=1
+)
+```
+
+The colors are interpolated in CIELab space.

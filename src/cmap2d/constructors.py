@@ -160,6 +160,132 @@ class TwoColorsCmap2D(Cmap2D):
         return rgb
 
 
+@dataclass(frozen=True, kw_only=True)
+class FourCornersCmap2D(Cmap2D):
+    """Callable 2D colormap built from four corner colors.
+
+    A ``FourCornersCmap2D`` maps two scalar coordinates, ``U`` and ``V``, to RGB
+    colors. Instances are callable:
+
+        colors = cmap(U, V)
+
+    ``U`` and ``V`` may be scalars or array-like objects. They are normalized
+    independently to the unit interval before being mapped to colors. Inputs are
+    broadcast against each other, and the output has shape
+    ``broadcast(U, V).shape + (3,)``.
+
+    The colormap is constructed by assigning colors to the four corners of the
+    ``(U, V)`` unit square and bilinearly interpolating between them in CIELab
+    space.
+
+    Corner convention
+    -----------------
+    c00
+        Color at ``U=0, V=0``; bottom-left corner.
+    c10
+        Color at ``U=1, V=0``; bottom-right corner.
+    c01
+        Color at ``U=0, V=1``; top-left corner.
+    c11
+        Color at ``U=1, V=1``; top-right corner.
+
+    Calling
+    -------
+    cmap(U, V, *, unorm=None, vnorm=None, umin=None, umax=None,
+        vmin=None, vmax=None)
+
+    U, V : array-like
+        Values to map to colors.
+    unorm, vnorm : matplotlib.colors.Normalize, optional
+        Call-time normalizers for U and V. These override stored normalization
+        defaults for the corresponding coordinate.
+    umin, umax, vmin, vmax : float, optional
+        Call-time normalization extents. These override stored extent defaults for
+        the corresponding coordinate.
+
+    Returns
+    -------
+    numpy.ndarray
+        RGB colors with shape ``broadcast(U, V).shape + (3,)``.
+
+    Construction Parameters
+    -----------------------
+    c00, c10, c01, c11 : color-like
+        Corner colors. Any Matplotlib-compatible color is accepted, including hex
+        strings, named colors, grayscale strings, RGB tuples, and RGBA tuples.
+        Alpha values are ignored.
+    clip : bool, default: True
+        If True, clip converted RGB values to the displayable interval ``[0, 1]``.
+        If False, return the raw converted RGB values.
+    name : str, optional
+        Human-readable colormap name.
+    description : str, optional
+        Short user-facing description of the colormap.
+    umin, umax : float, optional
+        Stored default extent for the U coordinate.
+    vmin, vmax : float, optional
+        Stored default extent for the V coordinate.
+    unorm, vnorm : matplotlib.colors.Normalize, optional
+        Stored default normalizers for U and V.
+
+    Notes
+    -----
+    This class requires ``colorspacious`` for CIELab conversion.
+
+    Colormap objects are immutable. Methods such as ``with_extents()``,
+    ``with_norms()``, ``swapped()``, ``reversed_u()``, and ``reversed_v()`` return
+    new colormap objects and leave the original unchanged.
+    """
+
+    c00: Any
+    c10: Any
+    c01: Any
+    c11: Any
+    clip: bool = True
+    _Lab00: NDArray = field(init=False, repr=False)
+    _Lab10: NDArray = field(init=False, repr=False)
+    _Lab01: NDArray = field(init=False, repr=False)
+    _Lab11: NDArray = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        from colorspacious import cspace_convert
+
+        rgb00 = color_to_rgb_array(self.c00)
+        rgb10 = color_to_rgb_array(self.c10)
+        rgb01 = color_to_rgb_array(self.c01)
+        rgb11 = color_to_rgb_array(self.c11)
+
+        Lab00 = cspace_convert(rgb00, "sRGB1", "CIELab")
+        Lab10 = cspace_convert(rgb10, "sRGB1", "CIELab")
+        Lab01 = cspace_convert(rgb01, "sRGB1", "CIELab")
+        Lab11 = cspace_convert(rgb11, "sRGB1", "CIELab")
+
+        object.__setattr__(self, "_Lab00", Lab00)
+        object.__setattr__(self, "_Lab10", Lab10)
+        object.__setattr__(self, "_Lab01", Lab01)
+        object.__setattr__(self, "_Lab11", Lab11)
+
+    def _map_normalized(self, U_norm: NDArray, V_norm: NDArray) -> NDArray:
+        from colorspacious import cspace_convert
+
+        U = U_norm[..., None]
+        V = V_norm[..., None]
+
+        Lab = (
+            (1 - U) * (1 - V) * self._Lab00
+            + U * (1 - V) * self._Lab10
+            + (1 - U) * V * self._Lab01
+            + U * V * self._Lab11
+        )
+
+        rgb = cspace_convert(Lab, "CIELab", "sRGB1")
+
+        if self.clip:
+            rgb = np.clip(rgb, 0, 1)
+
+        return rgb
+
+
 def make_two_colors_cmap(
     color_u: NDArray | str,
     color_v: NDArray | str,
@@ -219,4 +345,75 @@ def make_two_colors_cmap(
         top_scale=top_scale,
         clip=clip,
         name=name,
+    )
+
+
+def make_four_corners_cmap(
+    c00: Any,
+    c10: Any,
+    c01: Any,
+    c11: Any,
+    *,
+    clip: bool = True,
+    name: Optional[str] = None,
+    description: Optional[str] = None,
+) -> CMAP2D:
+    """Create a 2D colormap from four corner colors.
+
+    The colors are converted to CIELab and assigned to the four corners of the
+    ``(U, V)`` unit square. The returned colormap maps normalized U and V
+    coordinates by bilinearly interpolating between the four corner colors in
+    CIELab space and converting the result back to sRGB.
+
+    The returned object is callable:
+
+        colors = cmap(U, V)
+
+    ``U`` and ``V`` may be scalars or array-like objects. They are normalized
+    independently to the unit interval before being mapped to colors.
+
+    Corner convention
+    -----------------
+    c00
+        Color at ``U=0, V=0``; bottom-left corner.
+    c10
+        Color at ``U=1, V=0``; bottom-right corner.
+    c01
+        Color at ``U=0, V=1``; top-left corner.
+    c11
+        Color at ``U=1, V=1``; top-right corner.
+
+    Parameters
+    ----------
+    c00, c10, c01, c11 : color-like
+        Corner colors. Any Matplotlib-compatible color is accepted, including hex
+        strings, named colors, grayscale strings, RGB tuples, and RGBA tuples.
+        Alpha values are ignored.
+    clip : bool, default: True
+        If True, clip converted RGB values to the displayable interval ``[0, 1]``.
+        If False, return the raw converted RGB values.
+    name : str, optional
+        Human-readable colormap name.
+    description : str, optional
+        Short user-facing description of the colormap.
+
+    Returns
+    -------
+    Cmap2D
+        A callable 2D colormap returning RGB colors with shape
+        ``broadcast(U, V).shape + (3,)``.
+
+    Notes
+    -----
+    This constructor requires ``colorspacious`` for CIELab conversion.
+    """
+
+    return FourCornersCmap2D(
+        c00=c00,
+        c10=c10,
+        c01=c01,
+        c11=c11,
+        clip=clip,
+        name=name,
+        description=description,
     )
