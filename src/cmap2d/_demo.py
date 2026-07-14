@@ -54,7 +54,7 @@ def show_cmap_in_use(
             add_colorbar=add_colorbar, colorbar_kwargs=colorbar_kwargs,**cmap_kwargs)
 
     if kind == "map":
-        return _show_contries_cmap_in_use(cmap, ax=ax,
+        return _show_countries_cmap_in_use(cmap, ax=ax,
             add_colorbar=add_colorbar, colorbar_kwargs=colorbar_kwargs, **cmap_kwargs)
     
     if kind == "ellipses":
@@ -144,9 +144,13 @@ def _show_voronoi_cmap_in_use(cmap: CMAP2D, *, ax: Optional[Axes],
     
     return fig, ax, cbar_ax
 
-def _show_contries_cmap_in_use(cmap: CMAP2D, *, ax: Optional[Axes], 
+def _show_countries_cmap_in_use(cmap: CMAP2D, *, ax: Optional[Axes], 
                               add_colorbar: bool, colorbar_kwargs: dict | None, **cmap_kwargs):
-    
+    """
+    Data sources:
+    - Natural Earth Admin 0 countries, 1:110m, public domain.
+    - World Bank Open Data indicators, CC BY 4.0 unless otherwise noted.
+    """
     colorbar_kwargs = _colorbar_kwargs(colorbar_kwargs, {'size': 0.25, 'loc': 'lower right',
                                                          'xlabel':"log10 population", 'ylabel':"birth rate / 1,000",})
     fig, ax, cbar_ax = _show_polygon_cmap_in_use(cmap, "country_polygons_lowres.npz", ax=ax,
