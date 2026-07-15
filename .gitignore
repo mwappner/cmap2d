@@ -35,3 +35,6 @@ htmlcov/
 examples/output/*
 !examples/output/.gitkeep
 !examples/output/basic_usage.png
+!examples/output/cmap_on_countries.png
+!examples/output/show_cmap_in_use.png
+!examples/output/show_all_cmaps.png
