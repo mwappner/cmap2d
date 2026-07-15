@@ -1,0 +1,188 @@
+{
+  "source": {
+    "name": "ColorMap Explorer",
+    "url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+    "license": "Apache-2.0",
+    "notes": "Selected sampled colormaps generated from upstream Java implementations.",
+    "upstream_commit": "1f8cb8b5b6683542f10953d1d7676e022d4598c9",
+    "orientation": "U increases left to right; V increases bottom to top"
+  },
+  "colormaps": [
+    {
+      "name": "bremm_regular",
+      "display_name": "Bremm et al. (regular)",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "Bremm2011"
+      ],
+      "description": "Bremm et al. 2011 Fig. 9a: Numbers are guessed but it seems accurate and fits with description except for a shift.",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.BremmCIELabRegular",
+      "image": "bremm_regular.png",
+      "origin": "upper"
+    },
+    {
+      "name": "constant_blue",
+      "display_name": "Constant Blue",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "schreck2010techniques",
+        "hein2010recognition",
+        "Bremm2011",
+        "kramer2011analysis",
+        "kramer2013wind"
+      ],
+      "description": "RGB colormap with constant Blue. Red and Green span one axis each.",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.ConstantBlue",
+      "image": "constant_blue.png",
+      "origin": "upper"
+    },
+    {
+      "name": "constant_green",
+      "display_name": "Constant Green",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "Bremm2011"
+      ],
+      "description": "RGB colormap with constant Green. Red and Blue span one axis each.",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.ConstantGreen",
+      "image": "constant_green.png",
+      "origin": "upper"
+    },
+    {
+      "name": "constant_red",
+      "display_name": "Constant Red",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "Bremm2011"
+      ],
+      "description": "RGB colormap with constant Red. Green and Blue span one axis each.",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.ConstantRed",
+      "image": "constant_red.png",
+      "origin": "upper"
+    },
+    {
+      "name": "cube_diagonal_b_c_y_r",
+      "display_name": "Cube Diagonal Cut B-C-Y-R",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "himberg2000som",
+        "himberg2004insights",
+        "Bremm2011",
+        "andrienko2012visual",
+        "bernard2012bcl"
+      ],
+      "description": "RGB cube diagonal cuting with the anchors Yellow, Red, Blue and Cyan. X-axis: Green, y-axis: Blue vs. Red",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.CubeDiagonalCuttingRedCyan",
+      "image": "cube_diagonal_b_c_y_r.png",
+      "origin": "upper"
+    },
+    {
+      "name": "guo_cone",
+      "display_name": "Guo et al. (Cone)",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "Guo05",
+        "Guo06visualization"
+      ],
+      "description": "Guo 2005 (L*a*b*; Cone lightness; chroma linearly mapped to ab)",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.Guo30Cone",
+      "image": "guo_cone.png",
+      "origin": "upper"
+    },
+    {
+      "name": "robertson_ocallaghan",
+      "display_name": "Robertson and OCallaghan",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "robertson1986generation"
+      ],
+      "description": "RGB colormap with 4x4 discrete color anchors. In the corners: Light-Orange, Brown, Dark-Brown, Blue",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.RobertsonAndOCallaghan1",
+      "image": "robertson_ocallaghan.png",
+      "origin": "upper"
+    },
+    {
+      "name": "teuling_fig2",
+      "display_name": "Teuling et al. Fig. 2",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "teulingBivariate2011"
+      ],
+      "description": "See Teuling paper fig. 2 or 4(b). Orientation as in Fig. 4.",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.TeulingFig2",
+      "image": "teuling_fig2.png",
+      "origin": "upper"
+    },
+    {
+      "name": "teuling_fig3",
+      "display_name": "Teuling et al. Fig. 3",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "teulingBivariate2011"
+      ],
+      "description": "See Teuling paper fig. 3 / 4 (c). This colormap is as described, not as shown in the paper. Orientation as in Fig. 4",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.TeulingFig3",
+      "image": "teuling_fig3.png",
+      "origin": "upper"
+    },
+    {
+      "name": "yeo",
+      "display_name": "Yeo et al.",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "yeo2005colour"
+      ],
+      "description": "Topological map in geometric RGB color space. Colors: Green, Dark Green, Pink, Purple",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.Yeo1",
+      "image": "yeo.png",
+      "origin": "upper"
+    },
+    {
+      "name": "ziegler",
+      "display_name": "Ziegler et al.",
+      "category": "ColorMap Explorer",
+      "source": "ColorMap Explorer",
+      "source_url": "https://github.com/fraunhofer-igd-iva/colormap-explorer",
+      "license": "Apache-2.0",
+      "reference": [
+        "ziegler2007visual",
+        "bernard2013",
+        "bernardEuroVis2014"
+      ],
+      "description": "RGB colormap with 4x4 discrete color anchors. In the corners: Yellow, Green, Blue, Red",
+      "upstream_class": "de.fhg.igd.iva.colormaps.impl.Ziegler",
+      "image": "ziegler.png",
+      "origin": "upper"
+    }
+  ]
+}

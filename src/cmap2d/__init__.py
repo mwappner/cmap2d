@@ -11,12 +11,21 @@ from .constructors import (
 )
 from .registry import (
     cm,
+    cmap_info,
     describe_2d_cmap,
     get_2d_cmap,
+    list_2d_cmap_categories,
+    list_2d_cmap_sources,
     list_2d_cmaps,
     list_canonical_2d_cmaps,
 )
-from .sampled import SampledCmap2D, make_cmap_from_image, make_sampled_cmap, sample_cmap
+from .sampled import (
+    SampledCmap2D,
+    make_cmap_from_image,
+    make_sampled_cmap,
+    sample_cmap,
+    save_cmap_image,
+)
 from .visualization import show_2d_cmap, show_2d_cmaps
 
 __all__ = [
@@ -31,6 +40,9 @@ __all__ = [
     'get_2d_cmap',
     'list_2d_cmaps',
     'list_canonical_2d_cmaps',
+    'list_2d_cmap_categories',
+    'list_2d_cmap_sources',
+    'cmap_info',
     'describe_2d_cmap',
     'show_2d_cmap',
     'show_2d_cmaps',
@@ -42,4 +54,5 @@ __all__ = [
     'make_sampled_cmap',
     'make_cmap_from_image',
     'sample_cmap',
+    'save_cmap_image',
 ]

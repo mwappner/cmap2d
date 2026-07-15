@@ -31,7 +31,12 @@ dev = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-cmap2d = ["example_data/*.npz"]
+cmap2d = [
+  "example_data/*.npz",
+  "external_data/colormap_explorer/*.json",
+  "external_data/colormap_explorer/*.md",
+  "external_data/colormap_explorer/*.png",
+]
 
 [tool.ruff]
 line-length = 88

@@ -9,7 +9,6 @@ from numpy.typing import NDArray
 
 from ._typing import CMAP2D
 from .cmap2d import Cmap2D
-from .registry import get_2d_cmap
 
 Interpolation = Literal["nearest", "linear"]
 Origin = Literal["lower", "upper"]
@@ -162,7 +161,7 @@ def make_sampled_cmap(
     clip: bool = True,
     name: Optional[str] = None,
     description: Optional[str] = None,
-) -> CMAP2D:
+) -> Cmap2D:
     """Create a 2D colormap from a sampled image/LUT.
 
     The lookup table must have shape ``(n_v, n_u, 3)`` or ``(n_v, n_u, 4)``.
@@ -208,7 +207,7 @@ def make_cmap_from_image(
     clip: bool = True,
     name: Optional[str] = None,
     description: Optional[str] = None,
-) -> CMAP2D:
+) -> Cmap2D:
     """Create a sampled 2D colormap from an image file.
 
     Images are read with ``matplotlib.image.imread`` and then passed to
@@ -217,7 +216,7 @@ def make_cmap_from_image(
     """
     import matplotlib.image as mpimg
 
-    lut = mpimg.imread(path)
+    lut = mpimg.imread(path) # type: ignore[no-untyped-call]
     return make_sampled_cmap(
         lut,
         interpolation=interpolation,
@@ -242,6 +241,8 @@ def sample_cmap(
     For ``origin='lower'``, the first row corresponds to ``V=0``. For
     ``origin='upper'``, the first row corresponds to ``V=1``.
     """
+    from .registry import get_2d_cmap
+
     cmap = get_2d_cmap(cmap) if isinstance(cmap, str) else cmap
     n_v, n_u = _resolve_sample_shape(n)
     if origin not in {"lower", "upper"}:
@@ -254,6 +255,25 @@ def sample_cmap(
 
     U, V = np.meshgrid(u, v)
     return np.asarray(cmap(U, V, **cmap_kwargs))
+
+
+def save_cmap_image(
+    cmap: CMAP2D | str,
+    path: str | PathLike,
+    *,
+    n: int | tuple[int, int] = 256,
+    origin: Origin = "upper",
+    **cmap_kwargs,
+) -> None:
+    """Save a 2D colormap to a PNG image.
+
+    The default ``origin='upper'`` is intended for normal image viewers: U
+    increases left to right and V increases bottom to top in the displayed image.
+    """
+    import matplotlib.pyplot as plt
+
+    lut = sample_cmap(cmap, n=n, origin=origin, **cmap_kwargs)
+    plt.imsave(path, lut)
 
 
 def _resolve_sample_shape(n: int | tuple[int, int]) -> tuple[int, int]:
