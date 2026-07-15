@@ -17,7 +17,7 @@ jobs:
     if: ${{ startsWith(github.ref_name, 'v') && !startsWith(github.ref_name, 'test-v') }}
     environment:
       name: pypi
-      url: https://pypi.org/project/cmap2d/
+      url: https://pypi.org/project/twoD-cmaps/
 
     steps:
       - uses: actions/checkout@v4

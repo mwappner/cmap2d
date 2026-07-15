@@ -17,7 +17,7 @@ This is useful when each point, pixel, polygon, cell, or region has two quantiti
 Once published on PyPI:
 
 ```bash
-pip install cmap2d
+pip install twoD-cmaps
 ```
 
 For local development from a cloned repository:

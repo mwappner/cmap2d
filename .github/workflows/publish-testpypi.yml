@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/project/cmap2d/
+      url: https://test.pypi.org/project/twoD-cmaps/
 
     steps:
       - uses: actions/checkout@v4
